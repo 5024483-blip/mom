@@ -1,30 +1,33 @@
 <!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<body style="margin:0;background:#111;color:#fff;font-family:sans-serif;text-align:center;display:flex;flex-direction:column;justify-content:center;height:100dvh;user-select:none">
-<div id="hud">Score: 0</div>
-<div id="door" style="font-size:64px;margin:20px">🚪</div>
-<div id="msg" style="height:24px;color:#fa0;font-weight:bold">Tap below to start</div>
-<div id="phone" style="margin:20px auto;width:200px;height:320px;border:6px solid #444;border-radius:24px;background:#f05;display:flex;align-items:center;justify-content:center;font-size:48px;cursor:pointer">▶📱</div>
+<body style="margin:0;background:#111;color:#fff;font-family:sans-serif;text-align:center;padding-top:40px">
+<div id="hud" style="font-size:24px">Score: 0</div>
+<div id="door" style="font-size:70px;margin:15px">🚪</div>
+<div id="msg" style="height:28px;color:#fa0;font-weight:bold;font-size:20px">Tap button to start</div>
+<button id="btn" type="button" style="width:220px;height:320px;border:6px solid #555;border-radius:24px;background:#f05;color:#fff;font-size:50px">START</button>
 <script>
-let score = 0, state = 0, locked = 0, mom = 0, timer;
-const $ = id => document.getElementById(id);
-const nextMom = () => {
-  mom = 0; $("door").textContent = "🚪"; $("msg").textContent = "";
-  timer = setTimeout(() => { mom = 1; $("msg").textContent = "👣 FOOTSTEPS...";
-    timer = setTimeout(() => { mom = 2; $("door").textContent = "👩"; $("msg").textContent = "👀 CHECKING";
-      timer = setTimeout(() => { if (state) nextMom(); }, 1200);
-    }, Math.max(700, 1400 - score * 5));
-  }, 1500 + Math.random() * 2000);
-};
-$("phone").onclick = () => {
-  if (!state) { state = 1; score = 0; locked = 0; $("phone").style.background = "#f05"; $("phone").textContent = "🐱🎸"; nextMom(); return; }
+var score = 0, playing = false, locked = false, mom = 0, t;
+function g(id) { return document.getElementById(id); }
+function loopMom() {
+  mom = 0; g("door").innerHTML = "🚪"; g("msg").innerHTML = "";
+  t = setTimeout(function() {
+    mom = 1; g("msg").innerHTML = "👣 FOOTSTEPS...";
+    t = setTimeout(function() {
+      mom = 2; g("door").innerHTML = "👩"; g("msg").innerHTML = "👀 CHECKING";
+      t = setTimeout(function() { if (playing) loopMom(); }, 1200);
+    }, 1100);
+  }, 1800 + Math.random() * 1500);
+}
+function tap() {
+  if (!playing) { playing = true; score = 0; locked = false; g("btn").style.background = "#f05"; g("btn").innerHTML = "🐱🎸"; loopMom(); return; }
   locked = !locked;
-  $("phone").style.background = locked ? "#000" : "#f05";
-  $("phone").textContent = locked ? "🔒" : ["🐱🎸","🛹💥","🍔🧀","🐶💤"][score % 4];
-};
-setInterval(() => {
-  if (!state) return;
-  if (mom === 2 && !locked) { state = 0; clearTimeout(timer); $("msg").textContent = "CAUGHT! Tap to retry"; $("phone").textContent = "❌"; }
-  else if (!locked) $("hud").textContent = "Score: " + (++score);
+  g("btn").style.background = locked ? "#000" : "#f05";
+  g("btn").innerHTML = locked ? "🔒" : ["🐱🎸","🛹💥","🍔🧀","🐶💤"][score % 4];
+}
+g("btn").onclick = tap;
+setInterval(function() {
+  if (!playing) return;
+  if (mom === 2 && !locked) { playing = false; clearTimeout(t); g("msg").innerHTML = "CAUGHT! Tap to retry"; g("btn").innerHTML = "❌"; }
+  else if (!locked) { score++; g("hud").innerHTML = "Score: " + score; }
 }, 150);
 </script>
